@@ -1,0 +1,9 @@
+# YOLO26s 예시 이미지 검출에 사용한 환경
+ultralytics==8.4.208
+torch==2.14.1
+torchvision==0.29.2
+matplotlib==3.10.9
+nvidia-ml-py==13.615.71
+scipy==1.15.3
+onnx==1.20.1
+onnxruntime==1.23.2
