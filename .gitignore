@@ -1,6 +1,7 @@
 /*
 !/.gitignore
 !/README.egm.md
+!/UBUNTU_NATIVE_CODEX_SETUP.md
 !/docs/
 !/ros2_ws/
 /ros2_ws/*

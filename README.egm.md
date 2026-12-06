@@ -1,5 +1,7 @@
 # team_07 Ubuntu 이전 안내
 
+새 Ubuntu에서 설치와 실행 확인을 Codex에 맡길 때는 [Codex 설정 인계서](UBUNTU_NATIVE_CODEX_SETUP.md)를 전달한다.
+
 | 경로 | 이전 내용 |
 |---|---|
 | `ros2_ws/src/team_07/` | 제출용 ROS 패키지, launch, 현재 주행에 사용하는 `models/event_signal_5class_m001.onnx` |
@@ -31,7 +33,7 @@ git -C avsim_test ls-files -z -- docs ros2_ws/src/team_07 ros2_ws/src/third_part
 source /opt/ros/humble/setup.bash
 avsim_ort_root="$HOME/.local/onnxruntime-gpu-1.28.0"
 cd ros2_ws
-colcon build --packages-up-to team_07 --cmake-args -DONNX_GPU=ON -DONNXRUNTIME_ROOT="$avsim_ort_root" -DBUILD_TESTING=OFF
+colcon build --packages-up-to av_sim_bringup team_07 --cmake-args -DONNX_GPU=ON -DONNXRUNTIME_ROOT="$avsim_ort_root" -DBUILD_TESTING=OFF
 ```
 
 시뮬레이터와 주행 노드는 각각 새 터미널에서 프로젝트 루트로 이동하고 두 setup을 순서대로 적용해 실행한다.
