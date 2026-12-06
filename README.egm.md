@@ -1,31 +1,51 @@
-# AVSim 팀 작업 저장소
+# team_07 Ubuntu 이전 안내
 
-ERICA 자율주행 과제의 `team_07` 주행 패키지와 데이터 수집·전처리·평가 코드, 진행 문서를 보관한다. [추후 진행 사항](추후진행사항.md) · [팀 패키지 설명](ros2_ws/src/team_07/README.egm.md)
+| 경로 | 이전 내용 |
+|---|---|
+| `ros2_ws/src/team_07/` | 제출용 ROS 패키지, launch, 현재 주행에 사용하는 `models/event_signal_5class_m001.onnx` |
+| `ros2_ws/src/third_party/` | 고정 버전의 `yolo_ros`, `yolo_msgs`, C++ 빌드 의존성 소스와 라이선스 |
+| `docs/` | 팀 기술 문서와 진행 기록 |
 
-과제 안내서, 시뮬레이터, ROS 브릿지, 배포 실행 스크립트는 [과제 배포 저장소](https://github.com/ingyu0808/avsim-assignment)에서 관리한다. 구버전 분석에는 팀이 작성한 분석문과 출처 목록을 담았다. 기존 문서의 배포 자료·실험 산출물 링크는 해당 자료가 있는 원본 작업 폴더에서 확인한다.
+현재 개발 우선순위는 main/M2의 카메라 지역 경로 생성, Pure Pursuit 조향, 곡률 기반 감속이다. 기존 Driver의 영상 기반 차로 조향과 신호·보호구역 판단을 옮긴다. [추후 진행 사항](docs/추후진행사항.md) · [팀 패키지 설명](ros2_ws/src/team_07/README.egm.md)
 
-## 첫 업로드
+## Ubuntu 작업 폴더 구성
 
-GitHub에 `jinijn6734/avsim_test`를 **비공개 빈 저장소**로 만든 뒤, 기존 AVSim 작업 폴더에서 아래 명령을 실행한다. 로컬 `avsim_test/`의 `origin`은 이 주소로 설정되어 있다. 첫 커밋 후보는 스테이징되어 있다.
-
-```bash
-git -C avsim_test diff --cached --stat
-git -C avsim_test commit -m "Add team_07 AVSim project"
-git -C avsim_test push -u origin main
-```
-
-## 이후 변경분 반영
-
-개발과 주행은 기존 AVSim 작업 폴더에서 이어간다. 그 폴더의 팀 파일은 아래 명령으로 `avsim_test/`에 복사한다. 첫 줄의 출력에서 복사 대상을 확인한 뒤 두 번째 줄을 실행한다. 같은 경로의 파일은 원본 작업 폴더의 내용으로 갱신된다. 원본에서 삭제하거나 이름을 바꾼 파일은 개인 저장소에서도 직접 정리한다.
+개인 저장소의 이전 범위를 커밋하고 푸시한 뒤 Ubuntu 22.04에서 과제 배포본과 개인 저장소를 각각 복제한다. 아래 복사는 커밋에 들어 있는 세 경로의 파일만 대상으로 한다. 과제 안내서·Unity·ROS 브릿지는 기존 배포 경로에서 준비한다. [학생 안내서](https://github.com/ingyu0808/avsim-assignment/blob/main/docs/assignment/student-guide.md)
 
 ```bash
-git -c core.quotePath=false ls-files --others --exclude-standard
-git ls-files --others --exclude-standard -z | rsync -a --from0 --files-from=- ./ avsim_test/
-git -C avsim_test status --short
+git clone https://github.com/ingyu0808/avsim-assignment.git
+cd avsim-assignment
+git clone https://github.com/jinijn6734/avsim_test.git avsim_test
+
+git -C avsim_test ls-files -z -- docs ros2_ws/src/team_07 ros2_ws/src/third_party |
+  rsync -a --from0 --files-from=- avsim_test/ ./
 ```
 
-## 다른 환경에서 실행
+데이터셋, 촬영 전용 코드, 실험 산출물, 다른 체크포인트, 가상환경과 기존 빌드 결과는 원래 작업 폴더에 보관한다. 일부 기술 문서가 참조하는 과거 자료는 그 폴더에서 확인한다.
 
-과제 배포 저장소를 준비하고 개인 저장소의 팀 파일을 배포 작업 폴더의 같은 상대 경로에 배치한다. `ros2_ws/src/third_party/yolo_ros/`와 `ros2_ws/src/team_07/models/event_signal_5class_m001.onnx`를 별도로 준비한 뒤 워크스페이스를 빌드한다. 설치·실행 순서는 배포 학생 안내서와 팀 문서를 따른다. 학습과 과거 실험 재현에는 해당 데이터·가중치·산출물도 별도로 필요하다. [외부 의존성](ros2_ws/src/third_party/README.egm.md) · [모델 설명](ros2_ws/src/team_07/models/README.egm.md)
+## 새 환경에서 빌드 및 실행
 
-데이터셋 원본·라벨·영상, rosbag, 가상환경, ROS 빌드 결과, 가중치, 학습 결과와 주행 로그는 로컬에 보관한다. `datasets/`에는 팀 수집 코드·설명과 수집 주행에 쓰는 소형 `reference_course.csv`가 있다.
+과제 배포본의 `./scripts/get-sim.sh`와 `./ros2_ws/setup_deps.sh`를 학생 안내서에 따라 실행한다. 주행 launch는 CUDA 추론을 사용한다. 새 장비에 호환 CUDA·cuDNN과 ONNX Runtime GPU를 준비하고, `include/`와 `lib/`를 담은 설치 경로를 `ONNXRUNTIME_ROOT`에 전달한다. 다음 예시는 그 경로를 `~/.local/onnxruntime-gpu-1.28.0`로 준비한 경우다. [외부 라이브러리 안내](ros2_ws/src/third_party/README.egm.md)
+
+```bash
+source /opt/ros/humble/setup.bash
+avsim_ort_root="$HOME/.local/onnxruntime-gpu-1.28.0"
+cd ros2_ws
+colcon build --packages-up-to team_07 --cmake-args -DONNX_GPU=ON -DONNXRUNTIME_ROOT="$avsim_ort_root" -DBUILD_TESTING=OFF
+```
+
+시뮬레이터와 주행 노드는 각각 새 터미널에서 프로젝트 루트로 이동하고 두 setup을 순서대로 적용해 실행한다.
+
+```bash
+source /opt/ros/humble/setup.bash
+source ros2_ws/install/setup.bash
+./scripts/run-sim.sh
+```
+
+```bash
+source /opt/ros/humble/setup.bash
+source ros2_ws/install/setup.bash
+ros2 launch team_07 drive.launch.py
+```
+
+제출 ZIP은 `ros2_ws/src/team_07/`을 기준으로 별도로 준비한다. 현재 빌드는 같은 워크스페이스의 `yolo_ros`와 `yolo_msgs`를 사용하므로 평가 환경에도 해당 의존성이 필요하다.
